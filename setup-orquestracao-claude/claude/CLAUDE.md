@@ -37,6 +37,7 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
 4. **OpenCode CLI** (`opencode`, opcional): mais uma reserva, ou alternativa ao Cursor, para quem tiver. Ele dá acesso a vários provedores pelo mesmo CLI.
    - Ver os modelos com `opencode models`. Use só os que o seu plano cobre ou os gratuitos (`opencode models | grep -- -free`). Os demais cobram por uso.
    - Login e provedores: `opencode providers` (feito à mão pelo dono, nunca pelo Claude).
+   - Exemplo: provedor `anthropic` com a chave da API da Claude Platform (pago por uso). Antes de usar, conferir com `opencode providers list` que o provedor aparece; se não aparecer, pular para o próximo item e avisar o dono. Não usar outros provedores cadastrados sem o dono pedir.
    - Comando: `opencode run --dir <worktree> -m <provedor/modelo> "<pedido>"`; esforço com `--variant` (ex.: `medium`, `high`), quando o provedor aceitar.
    - Uso e custo: `opencode stats`.
 5. **Sem executor externo disponível** (sem login, crédito ou cota em nenhum dos anteriores, ou fora do ambiente): usar os modelos da própria plataforma, sempre numa **sessão filha** nova e separada por tarefa, aberta com `create_session` (servidor claude-code-remote). Nunca implementar na sessão do orquestrador. Modelo: Sonnet para rotina, Opus para dinheiro ou planejamento. Esforço `medium` como padrão; `high` só quando a tarefa pedir, dizendo o motivo.
