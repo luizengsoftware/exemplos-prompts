@@ -34,7 +34,7 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
    - `composer-2.5-fast` e `grok-4.7-*-fast`: só com urgência, porque custam de 2 a 6 vezes mais.
    - Nenhum outro modelo do Cursor (GPT, Claude, Gemini, Opus, Sonnet, Codex): aparecem na lista, mas são pré-pagos e a conta não tem saldo para eles.
    - Comando: `cursor-agent -p "<pedido>" --model <id> --trust --output-format text`, rodando dentro da worktree.
-   - Nas versões unificadas do CLI (2.x, cuja ajuda se apresenta como "Grok Build"), conferir os IDs com `cursor-agent models`. Se `grok-4.7-medium` não aparecer, usar `--model grok-4.7 --reasoning-effort medium`. Como formato de saída, usar `--output-format plain`.
+   - Nas versões unificadas do CLI (2.x, cuja ajuda se apresenta como "Grok Build"), conferir os IDs com `cursor-agent models`. Se `grok-4.7-medium` não aparecer, usar `--model grok-4.7 --reasoning-effort medium`. Como formato de saída, usar `--output-format plain`. Isso vale só para o CLI 2.x (Grok Build). Antes de usar, conferir com `cursor-agent --help`: se `--output-format` aceitar `text`, manter o comando acima.
 
 4. **OpenCode CLI** (`opencode`, opcional): mais uma reserva, ou alternativa ao Cursor, para quem tiver. Ele dá acesso a vários provedores pelo mesmo CLI.
    - Ver os modelos com `opencode models`. Use só os que o seu plano cobre ou os gratuitos (`opencode models | grep -- -free`). Os demais cobram por uso.
