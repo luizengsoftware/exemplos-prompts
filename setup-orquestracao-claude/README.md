@@ -67,13 +67,16 @@ setup-orquestracao-claude/
 ├── README.md                          este guia
 ├── claude/
 │   ├── CLAUDE.md                      modelo das instruções globais (vai para ~/.claude/CLAUDE.md)
-│   └── bin/cotas-harness.sh           mostra a cota de cada executor e quando renova
+│   └── bin/
+│       ├── cotas-harness.sh           mostra a cota de cada executor e quando renova
+│       └── sincronizar-kit.sh         git pull + aplica o kit nesta máquina (com backup)
 ├── medicao/
 │   └── medir.py                       registra cada execução e gera o relatório de custo
 └── prompts/
     ├── 01-instalar-maquina-nova.md    instala o kit numa máquina do zero
-    ├── 02-atualizar-maquina-existente.md  traz as novidades para uma máquina que já usa o kit
-    └── 03-aplicar-no-projeto.md       faz o Claude trabalhar como orquestrador num projeto
+    ├── 02-atualizar-maquina-existente.md  (substituído pelo 04)
+    ├── 03-aplicar-no-projeto.md       faz o Claude trabalhar como orquestrador num projeto
+    └── 04-sincronizar-maquina.md      aplica ou revisa o kit numa máquina e liga a sincronização
 ```
 
 ## Como montar numa máquina nova
@@ -85,7 +88,7 @@ setup-orquestracao-claude/
    - Codex: `npm i -g @openai/codex` e `codex login`.
    - Cursor: instale o `cursor-agent` e rode `cursor-agent login`.
    - OpenCode (opcional): `curl -fsSL https://opencode.ai/install | bash` e `opencode providers`.
-4. **Cole no Claude Code o prompt 01** (`prompts/01-instalar-maquina-nova.md`). Ele copia o `CLAUDE.md`, o script de cotas e a medição, confere os executores e ajusta a lista ao que existe na máquina.
+4. **Cole no Claude Code o prompt 04** (`prompts/04-sincronizar-maquina.md`). Ele serve tanto para máquina nova quanto para máquina que já tem regras: compara com o kit, separa o que é só daquela máquina numa seção local, aplica e liga a sincronização. O prompt 01 continua valendo para uma instalação simples, sem revisão.
 5. **Confira:** `bash ~/.claude/bin/cotas-harness.sh` mostra a cota de cada executor, e `python3 ~/medicao/medir.py --help` mostra a medição.
 6. **Em cada projeto, cole o prompt 03** (`prompts/03-aplicar-no-projeto.md`).
 
@@ -101,6 +104,25 @@ cp $K/medicao/medir.py ~/medicao/
 ```
 
 Depois edite o `~/.claude/CLAUDE.md`: tire os executores que você não tem e confira os IDs dos modelos.
+
+## Sincronização entre máquinas
+
+O repositório é a fonte das regras gerais. Em cada máquina, o `~/.claude/CLAUDE.md` tem duas partes: o modelo do kit e, no fim, a seção **"Regras locais desta máquina"** (contas, modelos que o plano cobre, caminhos, projetos), que nunca vai para o repositório.
+
+```mermaid
+flowchart LR
+    R[(Repositório<br/>exemplos-prompts / main)] -->|git pull no início<br/>de cada sessão| A[Máquina A<br/>sincronizar-kit.sh aplicar]
+    R -->|git pull no início<br/>de cada sessão| B[Máquina B<br/>sincronizar-kit.sh aplicar]
+    A -->|regra geral nova:<br/>commit + push| R
+    B -->|regra geral nova:<br/>commit + push| R
+    A -.->|regra só da máquina| LA[Seção local de A]
+    B -.->|regra só da máquina| LB[Seção local de B]
+```
+
+- **Toda sessão de orquestrador começa com** `bash ~/.claude/bin/sincronizar-kit.sh`, que faz `git pull` e diz em poucas linhas se algo mudou. Se houver novidade no kit, ele aplica com `aplicar` (com backup) e avisa.
+- **Regra geral nova, em qualquer máquina:** edite no repositório, confira que não há dado pessoal (o repositório é público), faça commit e push no `main`. As outras máquinas recebem no próximo início de sessão.
+- **Regra só de uma máquina:** vai para a seção local dela.
+- **Proteção:** se alguém editar o `CLAUDE.md` fora da seção local, o script avisa e não sobrescreve sem que a edição seja levada para o lugar certo.
 
 ## Uso no dia a dia
 

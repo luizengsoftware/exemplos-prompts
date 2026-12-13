@@ -1,6 +1,6 @@
 # Instruções globais desta máquina
 
-> Modelo do kit `setup-orquestracao-claude`. Copie para `~/.claude/CLAUDE.md` e ajuste: idioma, executores que você tem (contas e planos), modelos e caminhos.
+> Gerado do kit `setup-orquestracao-claude` (repositório exemplos-prompts) por `~/.claude/bin/sincronizar-kit.sh`. Não edite acima da seção "Regras locais desta máquina": regra geral muda no repositório; o que vale só nesta máquina fica na seção local, no fim.
 
 ## Idioma (pedido do dono, 13/12/2026)
 
@@ -92,3 +92,15 @@ A medição de 13/12/2026 mostrou que o orquestrador gastava cerca de 83% do cus
 - **Uma ação, uma chamada.** Juntar passos independentes numa chamada só e não reconferir o que um script já conferiu.
 - **Fase de rotina** (tarefa clara, sem dinheiro e sem decisão de negócio): pode ser orquestrada por uma sessão em Sonnet. Opus fica para planejamento, fases de dinheiro e revisão.
 - **Medir.** Se existir a ferramenta de medição (`~/medicao/medir.py`, pasta configurável por `MEDICAO_DIR`), registrar cada execução (executor, tempo, resultado, causa de retrabalho) e comparar o custo das sessões antes e depois destas regras.
+
+## Sincronização do kit entre máquinas (decisão do dono, 13/12/2026)
+
+O repositório do kit (`~/exemplos-prompts`, pasta `setup-orquestracao-claude/`, ramo `main`) é a fonte das regras gerais. Este arquivo é o modelo do kit seguido da seção "Regras locais desta máquina".
+
+- **No início de cada sessão de orquestrador:** rodar `bash ~/.claude/bin/sincronizar-kit.sh` (faz `git pull` e responde em poucas linhas).
+  - Se o kit tiver mudanças ainda não aplicadas e não houver edições locais fora da seção local, rodar `bash ~/.claude/bin/sincronizar-kit.sh aplicar` sem pedir confirmação (ele faz backup) e avisar o dono numa linha.
+  - Se o script apontar edições fora da seção local, não aplicar: levar cada edição para o lugar certo (abaixo) e só então aplicar.
+  - As regras novas valem a partir da próxima sessão; nesta, reler os trechos alterados.
+- **Mudou uma regra geral** (vale para qualquer máquina): editar no repositório (`setup-orquestracao-claude/claude/CLAUDE.md`, scripts ou prompts), conferir que não há dado pessoal (o repositório é público: sem e-mail, IP, chaves, nomes de projetos, caminhos com usuário), fazer commit e push no `main` e rodar `sincronizar-kit.sh aplicar` aqui. As outras máquinas recebem no próximo início de sessão.
+- **Mudou algo só desta máquina** (contas, modelos que o plano cobre, caminhos, projetos): editar só a seção "Regras locais desta máquina", que nunca vai para o repositório. Ela vale por cima do modelo onde houver conflito.
+- Sem acesso de escrita ao repositório nesta máquina: anotar a mudança geral na seção local, marcada "levar ao kit", e avisar o dono.
