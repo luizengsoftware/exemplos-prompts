@@ -41,7 +41,8 @@ echo "  o CLI não mostra o uso; ver cursor.com > Dashboard > Usage (saldo mensa
 echo
 echo "== OpenCode (opcional) =="
 if command -v opencode >/dev/null 2>&1; then
-  opencode providers list 2>/dev/null | grep -c "●" | sed "s/^/  provedores conectados: /"
+  prov=$(opencode providers list 2>/dev/null | sed -n 's/.*●  *\([A-Za-z][A-Za-z ]*[A-Za-z]\).*/\1/p' | paste -sd, -)
+  echo "  provedores conectados: ${prov:-nenhum} (login: opencode providers)"
   opencode stats 2>/dev/null | head -n 12 | sed 's/^/  /' || echo "  sem estatísticas"
 else
   echo "  opencode não instalado (opcional)"
