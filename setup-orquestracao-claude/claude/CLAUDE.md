@@ -23,10 +23,11 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
    - `gemini-4-carbon-medium` é o padrão para tarefa pequena e clara; use `-low` ou `-high` conforme o tamanho.
    - `gemini-4-hydrogen-high` para tarefa que mexe com dinheiro ou tem várias etapas (`-low`, `-medium` ou `-xhigh` se preciso).
    - Quando a cota dos Gemini acabar, a mesma ferramenta segue pela outra cota: `claude-sonnet-5-5-medium` (padrão) ou `claude-sonnet-5-5-high` (dinheiro ou várias etapas); `claude-opus-5-5-*` só em tarefa de dinheiro difícil, porque gasta mais da mesma cota. O Antigravity não oferece Haiku.
-   - Comando: `agy -p "<pedido>" --model <id> --dangerously-skip-permissions`, rodando dentro da worktree.
+   - Comando: `agy -p "<pedido>" --model <id> --dangerously-skip-permissions < /dev/null`, rodando dentro da worktree.
 2. **Codex CLI** (`codex`, modelo padrão do `~/.codex/config.toml`): quando as duas cotas do Antigravity estiverem esgotadas. Serve também para tarefa de dinheiro.
    - Todos os modelos do Codex dividem a mesma cota (janela de 5 horas e semanal): trocar de modelo não abre cota nova. Use o padrão; outro modelo só com `-m <id>` (lista em `codex debug models`) quando a tarefa pedir.
-   - Comando: `codex exec -C <worktree> -s workspace-write "<pedido>"`.
+   - Comando: `codex exec -C <worktree> -s workspace-write "<pedido>" < /dev/null`. Sempre redirecionar a entrada de `/dev/null` (sem isso ele trava esperando stdin).
+   - O sandbox do Codex pode não conseguir fazer commit (o índice do git da worktree fica fora da área gravável); nesse caso o orquestrador faz o commit do resultado.
 3. **Cursor CLI** (`cursor-agent`): a reserva, quando os dois anteriores estiverem limitados. Use só o que a assinatura cobre, os modelos próprios do Cursor (Composer e Grok). Os outros são pré-pagos, e não há saldo pré-pago. Use só estes modelos:
    - `composer-2.5`: o padrão.
    - `grok-4.7-medium`, só se a tarefa de dinheiro chegar aqui (gasta o saldo mensal cerca de 4 vezes mais rápido). Se preciso, `grok-4.7-low` ou `grok-4.7-high`, `cursor-grok-4.6-*` ou `cursor-grok-4.5-high`.
@@ -61,6 +62,7 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
 - **Tarefa que mexe com dinheiro ou tem mais de ~300 linhas:** antes do deploy, um revisor único (subagente Opus) vê o diff.
 - **Esforço dos executores:** médio ou baixo; alto só quando a tarefa pedir.
 - **Contexto:** um chat ou sessão nova por tarefa, anexando só os arquivos da tarefa.
+- **Evidência em vídeo:** quando o projeto tiver interface, cada entrega pode ter evidência em vídeo gravada por outro modelo no site real, com os passos do critério de aceite, para o dono aprovar.
 
 **Limites que valem para todo executor**
 - Seguir o `AGENTS.md` ou `CLAUDE.md` do projeto. Nunca tocar na produção (base, `.env`, settings, processos), não executar operações com dinheiro real e não fazer push.
