@@ -17,7 +17,10 @@ Nesta máquina, o Claude planeja, confere e entrega. Quem escreve o código é u
 
 **Executores, em ordem de uso**
 
-A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por janela (cota não usada se perde), e por último o saldo mensal do Cursor, que fica de reserva. Quando um executor bater o limite, passar para o próximo da lista.
+A ordem segue o tipo de cota dos planos (revista em 13/12/2026). Antigravity, Codex e Cursor renovam por janela (cota não usada se perde); o pago por uso fica depois. Quando um executor bater o limite, passar para o próximo da lista.
+- **Tarefas independentes em paralelo:** distribuir entre Antigravity, Codex e Cursor, para aproveitar as três cotas.
+- **Perto da renovação:** se o Codex ou o Cursor ainda tiver muita cota semanal sobrando, ele passa para a frente.
+- **Plano do Cursor com saldo mensal** (sem cota semanal no painel): ele continua como reserva, usado só quando os dois anteriores estiverem limitados.
 
 1. **Antigravity CLI** (`~/.local/bin/agy`, cópia idêntica de `~/.gemini/bin/agy`): o executor principal. Tem duas cotas separadas, cada uma com janela de 5 horas e semanal: a dos Gemini e a de "Claude and GPT".
    - `gemini-4-carbon-medium` é o padrão para tarefa pequena e clara; use `-low` ou `-high` conforme o tamanho.
@@ -28,9 +31,9 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
    - Todos os modelos do Codex dividem a mesma cota (janela de 5 horas e semanal): trocar de modelo não abre cota nova. Use o padrão; outro modelo só com `-m <id>` (lista em `codex debug models`) quando a tarefa pedir.
    - Comando: `codex exec -C <worktree> -s workspace-write "<pedido>" < /dev/null`. Sempre redirecionar a entrada de `/dev/null` (sem isso ele trava esperando stdin).
    - O sandbox do Codex pode não conseguir fazer commit (o índice do git da worktree fica fora da área gravável); nesse caso o orquestrador faz o commit do resultado.
-3. **Cursor CLI** (`cursor-agent`): a reserva, quando os dois anteriores estiverem limitados. Use só o que a assinatura cobre, os modelos próprios do Cursor (Composer e Grok). Os outros são pré-pagos, e não há saldo pré-pago. Use só estes modelos:
+3. **Cursor CLI** (`cursor-agent`): o terceiro da ordem, com cota semanal. Na conta unificada com o Grok e o x.com, o painel (cursor.com, Dashboard, Usage) mostra o uso incluído da semana; o uso no chat provavelmente sai da mesma cota. Use só o que a assinatura cobre, os modelos próprios do Cursor (Composer e Grok). Os outros são pré-pagos, e não há saldo pré-pago. Use só estes modelos:
    - `composer-2.5`: o padrão.
-   - `grok-4.7-medium`, só se a tarefa de dinheiro chegar aqui (gasta o saldo mensal cerca de 4 vezes mais rápido). Se preciso, `grok-4.7-low` ou `grok-4.7-high`, `cursor-grok-4.6-*` ou `cursor-grok-4.5-high`.
+   - `grok-4.7-medium`, só se a tarefa de dinheiro chegar aqui (gasta a cota cerca de 4 vezes mais rápido). Se preciso, `grok-4.7-low` ou `grok-4.7-high`, `cursor-grok-4.6-*` ou `cursor-grok-4.5-high`.
    - `composer-2.5-fast` e `grok-4.7-*-fast`: só com urgência, porque custam de 2 a 6 vezes mais.
    - Nenhum outro modelo do Cursor (GPT, Claude, Gemini, Opus, Sonnet, Codex): aparecem na lista, mas são pré-pagos e a conta não tem saldo para eles.
    - Comando: `cursor-agent -p "<pedido>" --model <id> --trust --output-format text`, rodando dentro da worktree.
@@ -49,7 +52,7 @@ A ordem segue o tipo de cota dos planos. Primeiro vêm as cotas que renovam por 
 - Se a entrega tiver erros, o orquestrador devolve a lista do que corrigir pela mesma sessão filha.
 - Depois de aprovar, o orquestrador arquiva a filha com `archive_session`.
 
-**Conferir as cotas antes de escolher o executor:** `bash ~/.claude/bin/cotas-harness.sh` mostra o restante de cada janela e o horário de renovação em Brasília (Antigravity pelo `agy usage`; Codex pelo último registro das sessões, que só atualiza depois de um uso; OpenCode pelo `opencode stats`). O Cursor não informa o uso pelo CLI: ver cursor.com, Dashboard, Usage. Ao relatar as cotas ao dono, dar os horários em Brasília.
+**Conferir as cotas antes de escolher o executor:** `bash ~/.claude/bin/cotas-harness.sh` mostra o restante de cada janela e o horário de renovação em Brasília (Antigravity pelo `agy usage`; Codex pelo último registro das sessões, que só atualiza depois de um uso; OpenCode pelo `opencode stats`). O Cursor não informa o uso pelo CLI: ver cursor.com, Dashboard, Usage (pedir ao dono quando a decisão depender disso, e depois da primeira tarefa de um plano novo, para saber quanto ela gastou). Ao relatar as cotas ao dono, dar os horários em Brasília.
 
 **Como planejar e conferir**
 - **O pedido ao executor:**

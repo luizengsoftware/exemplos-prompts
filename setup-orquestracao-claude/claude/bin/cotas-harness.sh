@@ -37,7 +37,7 @@ else
 fi
 echo
 echo "== Cursor =="
-echo "  o CLI não mostra o uso; ver cursor.com > Dashboard > Usage (saldo mensal)"
+echo "  o CLI não mostra o uso; ver cursor.com > Dashboard > Usage (uso semanal incluído ou saldo mensal, conforme o plano)"
 echo
 echo "== OpenCode (opcional) =="
 if command -v opencode >/dev/null 2>&1; then

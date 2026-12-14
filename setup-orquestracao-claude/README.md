@@ -46,13 +46,13 @@ flowchart TD
 
 ## Executores e ordem de uso
 
-A ordem segue o tipo de cota: primeiro as que renovam por janela, que se perdem se não forem usadas; depois os saldos mensais.
+A ordem segue o tipo de cota: primeiro as que renovam por janela, que se perdem se não forem usadas; depois o que é pago por uso. Tarefas independentes podem ser distribuídas entre os três primeiros em paralelo, e quem estiver perto de renovar com muita cota sobrando passa para a frente.
 
 | Ordem | Executor | Cota | Comando (dentro da worktree) |
 |---|---|---|---|
 | 1 | **Antigravity CLI** (`agy`) | Janela de 5 h e semanal; duas cotas: Gemini, e Claude/GPT | `agy -p "<pedido>" --model <id> --dangerously-skip-permissions` |
 | 2 | **Codex CLI** (`codex`) | Janela de 5 h e semanal (todos os modelos dividem a cota) | `codex exec -C <worktree> -s workspace-write "<pedido>"` |
-| 3 | **Cursor CLI** (`cursor-agent`) | Saldo mensal; usar só os modelos que a assinatura cobre | `cursor-agent -p "<pedido>" --model <id> --trust --output-format text` |
+| 3 | **Cursor CLI** (`cursor-agent`) | Semanal (conta unificada com Grok/x.com); em plano de saldo mensal, fica de reserva. Usar só os modelos que a assinatura cobre | `cursor-agent -p "<pedido>" --model <id> --trust --output-format text` |
 | opcional | **OpenCode** (`opencode`) | Depende do provedor; há modelos gratuitos (`opencode models \| grep -- -free`) | `opencode run --dir <worktree> -m <provedor/modelo> "<pedido>"` |
 | último | **Sessão filha do Claude** | Plano do Claude | `create_session`, uma por tarefa; Sonnet para rotina, Opus para dinheiro |
 
